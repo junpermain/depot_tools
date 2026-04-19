@@ -1,0 +1,26 @@
+name: Build depot_tools
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Clone depot_tools
+        run: |
+          git clone https://chromium.googlesource.com/chromium/tools/depot_tools.git ~/depot_tools
+          echo "export PATH=$HOME/depot_tools:$PATH" >> ~/.bashrc
+          echo "umask 002" >> ~/.bashrc
+          source ~/.bashrc
+
+      - name: Zip depot_tools
+        run: zip -r depot_tools.zip ~/depot_tools
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: depot_tools
+          path: depot_tools.zip
